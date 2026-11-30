@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	stdhtml "html"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -130,6 +131,11 @@ func (a *WebappFile) Serve(ctx context.Context, log mlog.Log, w http.ResponseWri
 		diskmtime = fi.ModTime()
 	}
 
+	// Includes configuration changes in conditional requests after a restart.
+	if fi, err := os.Stat(ConfigStaticPath); err == nil && fi.ModTime().After(diskmtime) {
+		diskmtime = fi.ModTime()
+	}
+
 	a.Lock()
 	refreshdisk = refreshdisk || diskmtime.After(a.mtime)
 	a.Unlock()
@@ -160,6 +166,8 @@ func (a *WebappFile) Serve(ctx context.Context, log mlog.Log, w http.ResponseWri
 					return false
 				}
 			}
+
+			html = bytes.ReplaceAll(html, []byte("__MOX_UI_BRAND__"), []byte(stdhtml.EscapeString(UIBrandName())))
 
 			cssp := []byte(`/* css placeholder */`)
 			cssi := bytes.Index(html, cssp)

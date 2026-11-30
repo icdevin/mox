@@ -1,5 +1,5 @@
 import {loginAttemptsTable} from '../ui-loginattempts'
-import {installUI, dialog, callout, themeControl, detailLine, sessionNotice} from '../ui'
+import {installUI, dialog, callout, themeControl, detailLine, sessionNotice, loginHeader, brandName} from '../ui'
 /* Javascript is generated from typescript, do not modify generated javascript because changes will be overwritten. */
 import {dom, style, attr, prop, ElemArg} from '../lib'
 import * as api from './api'
@@ -27,7 +27,8 @@ const login = async (reason: string) => {
 			dom.div(
 				style({display: 'flex', flexDirection: 'column', alignItems: 'center'}),
 				dom.div(
-					dom._class('uiDialog'),
+					dom._class('uiDialog', 'uiLoginPanel'),
+					loginHeader('Administration'),
 					dom.form(
 						async function submit(e: SubmitEvent) {
 							e.preventDefault()
@@ -57,8 +58,6 @@ const login = async (reason: string) => {
 							}
 						},
 						fieldset=dom.fieldset(
-							dom.h1('devn'),
-							dom.p('Administration'),
 							reasonElem=sessionNotice(reason),
 							dom.label(
 								style({display: 'block', marginBottom: '2ex'}),
@@ -67,7 +66,7 @@ const login = async (reason: string) => {
 							),
 							dom.div(
 								style({textAlign: 'center'}),
-								dom.submitbutton('Login'),
+								dom.submitbutton(dom._class('primaryButton'), 'Login'),
 							),
 						),
 					)
@@ -143,7 +142,7 @@ const crumblink = (text: string, path: string) => {
 }
 const crumbs = (...l: ({text: string, path: string} | string)[]) => {
 	const crumbtext = (e: {text: string, path: string} | string) => typeof e === 'string' ? e : e.text
-	document.title = l.map(e => crumbtext(e)).join(' / ') + ' · devn Admin'
+	document.title = l.map(e => crumbtext(e)).join(' / ') + ' · ' + brandName + ' Admin'
 
 	const crumblink = (e: {text: string, path: string} | string) =>
 		typeof e === 'string' ? prewrap(e) : dom.a(e.text, attr.href(e.path))

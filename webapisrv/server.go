@@ -107,7 +107,7 @@ type requestInfo struct {
 //go:embed docs.html
 var docsHTML string
 
-var docsTemplate = htmltemplate.Must(htmltemplate.New("docs").Parse(`{{define "head"}}` + webui.Head() + `{{end}}{{define "header"}}` + webui.Header("Web API") + `{{end}}` + docsHTML))
+var docsTemplate = htmltemplate.Must(htmltemplate.New("docs").Funcs(htmltemplate.FuncMap{"brandName": mox.UIBrandName}).Parse(`{{define "head"}}` + webui.Head() + `{{end}}{{define "header"}}` + webui.Header("Web API") + `{{end}}` + docsHTML))
 
 var methodDescriptions = map[string]string{
 	"Send":               "Compose and send a message.",
@@ -125,7 +125,7 @@ var methodDescriptions = map[string]string{
 }
 
 var methodNames []string
-var docsIndex []byte
+var docsIndexArgs docsPage
 
 type docsPage struct {
 	Method         string
@@ -149,11 +149,8 @@ func init() {
 		WebapiDocsURL:  "https://pkg.go.dev/github.com/mjl-/mox/webapi/",
 		WebhookDocsURL: "https://pkg.go.dev/github.com/mjl-/mox/webhook/",
 	}
-	var b bytes.Buffer
-	if err := docsTemplate.ExecuteTemplate(&b, "page", args); err != nil {
-		panic("executing api docs index template: " + err.Error())
-	}
-	docsIndex = b.Bytes()
+	docsIndexArgs = args
+
 	mox.NewWebapiHandler = func(maxMsgSize int64, basePath string, isForwarded bool) http.Handler {
 		return NewServer(maxMsgSize, basePath, isForwarded)
 	}
@@ -189,7 +186,9 @@ func (s server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Serve short introduction and list to methods at /webapi/v0/.
 	if r.URL.Path == "/v0/" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(docsIndex)
+		if err := docsTemplate.ExecuteTemplate(w, "page", docsIndexArgs); err != nil {
+			log.Check(err, "executing webapi index template")
+		}
 		return
 	}
 

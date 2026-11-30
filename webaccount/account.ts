@@ -1,5 +1,5 @@
 import {loginAttemptsTable} from '../ui-loginattempts'
-import {installUI, dialog, callout, themeControl, section, sessionNotice} from '../ui'
+import {installUI, dialog, callout, themeControl, section, sessionNotice, loginHeader, brandName} from '../ui'
 /* Javascript is generated from typescript, do not modify generated javascript because changes will be overwritten. */
 import { dom, style, attr, ElemArg } from "../lib"
 import * as api from './api'
@@ -29,7 +29,8 @@ const login = async (reason: string) => {
 			dom.div(
 				style({display: 'flex', flexDirection: 'column', alignItems: 'center'}),
 				dom.div(
-					dom._class('uiDialog'),
+					dom._class('uiDialog', 'uiLoginPanel'),
+					loginHeader('Account settings'),
 					dom.form(
 						async function submit(e: SubmitEvent) {
 							e.preventDefault()
@@ -60,8 +61,6 @@ const login = async (reason: string) => {
 							}
 						},
 						fieldset=dom.fieldset(
-							dom.h1('devn'),
-							dom.p('Account settings'),
 							reasonElem=sessionNotice(reason),
 
 							dom.label(
@@ -84,7 +83,7 @@ const login = async (reason: string) => {
 							),
 							dom.div(
 								style({textAlign: 'center'}),
-								dom.submitbutton('Login'),
+								dom.submitbutton(dom._class('primaryButton'), 'Login'),
 							),
 						),
 					)
@@ -141,7 +140,7 @@ const crumblink = (text: string, path: string) => {
 }
 const crumbs = (...l: ({text: string, path: string} | string)[]) => {
 	const crumbtext = (e: {text: string, path: string} | string) => typeof e === 'string' ? e : e.text
-	document.title = l.map(e => crumbtext(e)).join(' / ') + ' · devn Account'
+	document.title = l.map(e => crumbtext(e)).join(' / ') + ' · ' + brandName + ' Account'
 
 	const crumblink = (e: {text: string, path: string} | string) =>
 		typeof e === 'string' ? prewrap(e) : dom.a(e.text, attr.href(e.path))

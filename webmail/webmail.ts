@@ -1,4 +1,4 @@
-import {dialog} from '../ui'
+import {dialog, sessionNotice, loginHeader, brandName} from '../ui'
 /* Javascript is generated from typescript, do not modify generated javascript because changes will be overwritten. */
 
 /*
@@ -292,8 +292,8 @@ const login = async (reason: string) => {
 			css('loginOverlay', {position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: styles.overlayOpaqueBackgroundColor, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: zindexes.login, animation: 'fadein .15s ease-in'}),
 			dom.div(
 				style({display: 'flex', flexDirection: 'column', alignItems: 'center'}),
-				reasonElem=reason ? dom.div(css('sessionError', {marginBottom: '2ex', textAlign: 'center'}), reason) : dom.div(),
 				dom.div(
+					dom._class('uiLoginPanel'),
 					css('loginPopup', {
 						backgroundColor: styles.popupBackgroundColor,
 						boxShadow: styles.boxShadow,
@@ -307,6 +307,7 @@ const login = async (reason: string) => {
 						overflowY: 'auto',
 						marginBottom: '20vh',
 					}),
+					loginHeader('Webmail'),
 					dom.form(
 						async function submit(e: SubmitEvent) {
 							e.preventDefault()
@@ -337,7 +338,7 @@ const login = async (reason: string) => {
 							}
 						},
 						fieldset=dom.fieldset(
-							dom.h1('Mail'),
+							reasonElem=sessionNotice(reason),
 							dom.label(
 								style({display: 'block', marginBottom: '2ex'}),
 								dom.div('Email address', style({marginBottom: '.5ex'})),
@@ -358,7 +359,7 @@ const login = async (reason: string) => {
 							),
 							dom.div(
 								style({textAlign: 'center'}),
-								dom.submitbutton('Login'),
+								dom.submitbutton(dom._class('primaryButton'), 'Login'),
 							),
 						),
 					)
@@ -2513,7 +2514,7 @@ const newMsgitemView = (mi: api.MessageItem, msglistView: MsglistView, otherMail
 	// Timer to update the age of the message.
 	let ageTimer = 0
 
-	// Show with a tag if we are in the cc/bcc headers, or - if none.
+	// Shows a tag when an account address is in the CC or BCC headers.
 	const identityTag = (s: string, title: string) =>
 		dom.span(
 			css('msgItemIdentity', {padding: '0 .15em', marginLeft: '.15em', borderRadius: '.15em', fontWeight: 'normal', fontSize: '.9em', whiteSpace: 'nowrap', backgroundColor: styles.backgroundColorMilder, color: styles.color, border: '1px solid', borderColor: styles.colorMilder}),
@@ -2527,10 +2528,6 @@ const newMsgitemView = (mi: api.MessageItem, msglistView: MsglistView, otherMail
 		}
 		if (envelopeIdentity(mi.Envelope.BCC || [])) {
 			identityHeader.push(identityTag('bcc', 'You are in the BCC header'))
-		}
-		// todo: don't include this if this is a message to a mailing list, based on list-* headers.
-		if (identityHeader.length === 0) {
-			identityHeader.push(identityTag('-', 'You are not in any To, From, CC, BCC header. Could message to a mailing list or Bcc without Bcc message header.'))
 		}
 	}
 
@@ -3292,6 +3289,12 @@ const newMsgView = (miv: MsgitemView, msglistView: MsglistView, listMailboxes: l
 	let msgbuttonElem: HTMLElement, msgheaderElem: HTMLTableSectionElement, msgattachmentElem: HTMLElement, msgmodeElem: HTMLElement
 	let msgheaderFullElem: HTMLTableElement // Full headers, when enabled.
 
+	const hasHeaderIdentity = [mi.Envelope.From, mi.Envelope.To, mi.Envelope.CC, mi.Envelope.BCC].some(addresses => envelopeIdentity(addresses || []))
+	const identityNotice = dom.div(dom._class('readerIdentityNotice'),
+		'Your address is not listed in the message headers. This can happen with mailing lists, forwarding, or BCC delivery.',
+	)
+	identityNotice.hidden = hasHeaderIdentity || accountAddresses.length === 0
+
 	const msgmetaElem = dom.div(
 		css('msgmeta', {backgroundColor: styles.backgroundColorMild, borderBottom: '5px solid', borderBottomColor: ['white', 'black'], maxHeight: '90%', overflowY: 'auto'}),
 		attr.role('region'), attr.arialabel('Buttons and headers for message'),
@@ -3303,6 +3306,7 @@ const newMsgView = (miv: MsgitemView, msglistView: MsglistView, listMailboxes: l
 				styleClasses.msgHeaders,
 				msgheaderElem=dom.tbody(),
 			),
+			identityNotice,
 			msgheaderFullElem=dom.table(),
 			msgattachmentElem=dom.div(),
 			msgmodeElem=dom.div(dom._class('readerModes')),
@@ -3545,8 +3549,8 @@ const newMsgView = (miv: MsgitemView, msglistView: MsglistView, listMailboxes: l
 		dom._kids(msgattachmentElem,
 			(l && l.length === 0) ? [] : dom.div(
 				css('inlineAttachmentsSeparator', {borderTop: '1px solid', borderTopColor: styles.borderColor}),
-				dom.div(dom._class('pad'),
-					'Attachments: ',
+				dom.div(dom._class('pad', 'readerAttachments'),
+					dom.span('Attachments:'),
 					l.slice(0, filesAll ? l.length : 4).map(a => {
 						const name = a.Filename || '(unnamed)'
 						const viewable = isViewable(a)
@@ -6513,9 +6517,9 @@ const init = async () => {
 		dom._kids(mailboxHeading, heading)
 		const addr = loginAddress ? loginAddress.User+'@'+formatDomain(loginAddress.Domain) : ''
 		if (!mb) {
-			document.title = [addr, 'Mox Webmail'].join(' - ')
+			document.title = [addr, brandName + ' Webmail'].join(' - ')
 		} else {
-			document.title = ['('+mb.Unread+') '+mb.Name, addr, 'Mox Webmail'].join(' - ')
+			document.title = ['('+mb.Unread+') '+mb.Name, addr, brandName + ' Webmail'].join(' - ')
 		}
 	}
 
@@ -7051,7 +7055,7 @@ const init = async () => {
 			attr.role('region'), attr.arialabel('Top bar'),
 			topcomposeboxElem=dom.div(dom._class('pad'),
 				style({width: settings.mailboxesWidth + 'px', textAlign: 'center'}),
-				dom.span(dom._class('brandName'), 'devn'),
+				dom.span(dom._class('brandName'), brandName),
 			),
 			dom.div(dom._class('pad'),
 				css('searchbarBox', {paddingLeft: 0, display: 'flex', flexGrow: 1}),
@@ -7686,7 +7690,7 @@ const init = async () => {
 				window.clearTimeout(eventID)
 				eventID = 0
 			}
-			document.title = ['(not connected)', loginAddress ? (loginAddress.User+'@'+formatDomain(loginAddress.Domain)) : '', 'Mox Webmail'].filter(s => s).join(' - ')
+			document.title = ['(not connected)', loginAddress ? (loginAddress.User+'@'+formatDomain(loginAddress.Domain)) : '', brandName + ' Webmail'].filter(s => s).join(' - ')
 			dom._kids(connectionElem)
 			if (autoReconnect < 1) {
 				let msg = capitalizeFirst(errmsg)

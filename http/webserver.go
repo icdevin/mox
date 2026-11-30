@@ -107,12 +107,12 @@ func WebHandle(w *loggingWriter, r *http.Request, host dns.IPDomain) (handled bo
 	return false
 }
 
-var lsTemplate = htmltemplate.Must(htmltemplate.New("ls").Parse(`<!doctype html>
+var lsTemplate = htmltemplate.Must(htmltemplate.New("ls").Funcs(htmltemplate.FuncMap{"brandName": mox.UIBrandName}).Parse(`<!doctype html>
 <html>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{{.Path}} · devn Files</title>
+        <title>{{.Path}} · {{brandName}} Files</title>
 ` + webui.Head() + `
  </head><body>
 ` + webui.Header("Files") + `

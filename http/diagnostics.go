@@ -6,10 +6,11 @@ import (
 	"net/http"
 	runtimepprof "runtime/pprof"
 
+	"github.com/mjl-/mox/mox-"
 	"github.com/mjl-/mox/webui"
 )
 
-var diagnosticsTemplate = htmltemplate.Must(htmltemplate.New("diagnostics").Parse(`<!doctype html><html><head><meta charset="utf-8"><title>{{.Title}} · devn</title>` + webui.Head() + `</head><body>` + webui.Header("Diagnostics") + `<main class="uiDocument"><h1>{{.Title}}</h1><p>{{.Description}}</p><section class="uiSection"><h2>{{.Section}}</h2><table><thead><tr><th>Name</th><th>Description</th>{{if .ShowCounts}}<th class="alignRight">Count</th>{{end}}</tr></thead><tbody>{{range .Links}}<tr><td><a href="{{.URL}}">{{.Name}}</a></td><td>{{.Description}}</td>{{if $.ShowCounts}}<td class="alignRight">{{.Count}}</td>{{end}}</tr>{{end}}</tbody></table></section></main></body></html>`))
+var diagnosticsTemplate = htmltemplate.Must(htmltemplate.New("diagnostics").Funcs(htmltemplate.FuncMap{"brandName": mox.UIBrandName}).Parse(`<!doctype html><html><head><meta charset="utf-8"><title>{{.Title}} · {{brandName}}</title>` + webui.Head() + `</head><body>` + webui.Header("Diagnostics") + `<main class="uiDocument"><h1>{{.Title}}</h1><p>{{.Description}}</p><section class="uiSection"><h2>{{.Section}}</h2><table><thead><tr><th>Name</th><th>Description</th>{{if .ShowCounts}}<th class="alignRight">Count</th>{{end}}</tr></thead><tbody>{{range .Links}}<tr><td><a href="{{.URL}}">{{.Name}}</a></td><td>{{.Description}}</td>{{if $.ShowCounts}}<td class="alignRight">{{.Count}}</td>{{end}}</tr>{{end}}</tbody></table></section></main></body></html>`))
 
 type diagnosticLink struct {
 	Name, URL, Description, Count string

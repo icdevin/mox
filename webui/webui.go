@@ -54,5 +54,5 @@ func Head() string {
 
 // Header keeps navigation and theme controls consistent on server-rendered pages.
 func Header(title string) string {
-	return `<header class="uiHeader"><strong class="brandName">devn</strong><span>` + html.EscapeString(title) + `</span><label>Theme <select id="uiTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>`
+	return `<header class="uiHeader"><strong class="brandName">{{brandName}}</strong><span>` + html.EscapeString(title) + `</span><label>Theme <select id="uiTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>`
 }

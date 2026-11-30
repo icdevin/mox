@@ -7,6 +7,8 @@ import componentCSS from './webui/component.css'
 
 
 
+export const brandName = document.querySelector<HTMLMetaElement>('meta[name="mox-ui-brand"]')?.content || 'mox'
+
 // Installing shared foundations before page-specific and administrator overrides.
 export const installUI = (settings: boolean) => {
 	const sheet = document.createElement('style')
@@ -84,3 +86,6 @@ export const sessionNotice = (reason: string) => {
 	notice.hidden = !reason
 	return notice
 }
+
+export const loginHeader = (label: string) => dom.div(dom._class('uiLoginHeader'),
+	dom.h1(brandName), dom.p(label))

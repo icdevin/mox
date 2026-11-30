@@ -1,6 +1,8 @@
 package webapisrv
 
 import (
+	"github.com/mjl-/mox/mox-"
+	stdhtml "html"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -56,5 +58,21 @@ func TestDocumentationPages(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestDocumentationBrand(t *testing.T) {
+	old := mox.Conf.Static.UIBrandName
+	t.Cleanup(func() { mox.Conf.Static.UIBrandName = old })
+	handler := NewServer(1024, "/webapi/", false)
+	for _, name := range []string{"Example Mail", `<script>alert("x")</script> & mail`} {
+		mox.Conf.Static.UIBrandName = name
+		for _, path := range []string{"/v0/", "/v0/MessageRawGet"} {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
+			if rec.Code != 200 || !strings.Contains(rec.Body.String(), `<strong class="brandName">`+stdhtml.EscapeString(name)+`</strong>`) {
+				t.Fatalf("incorrect brand on %s: %d %s", path, rec.Code, rec.Body)
+			}
+		}
 	}
 }
