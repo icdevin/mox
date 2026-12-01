@@ -12,3 +12,57 @@
 }
 
 :root { --color: var(--uiColor); --fontUI: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; --fontBrand: Georgia, serif; }
+
+/* Adapting editor palettes to interface roles, with stronger text contrast.
+   Solarized: https://ethanschoonover.com/solarized/
+   Gruvbox: https://github.com/morhetz/gruvbox
+   Monokai: https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai
+   Ayu: https://github.com/ayu-theme/ayu-colors */
+:root[data-palette="solarized"] {
+  --uiColor: #4b6169; --muted: #52666d; --bg: #fdf6e3; --panel: #eee8d5;
+  --border: #d3cbb7; --control: #93a1a1; --hover: #e5dfcd; --accent: #006e8d;
+  --contrast: #fdf6e3; --selected: #d8e6df; --warning: #eee0b8; --success: #e2e6c5; --error: #f3d4c5;
+}
+:root[data-palette="solarized"][data-theme="dark"] {
+  --uiColor: #93a1a1; --muted: #8fa0a2; --bg: #002b36; --panel: #073642;
+  --border: #24505a; --control: #586e75; --hover: #12434e; --accent: #35b1a6;
+  --contrast: #002b36; --selected: #164d53; --warning: #4b4524; --success: #294b36; --error: #542f35;
+}
+:root[data-palette="gruvbox"] {
+  --uiColor: #3c3836; --muted: #665c54; --bg: #fbf1c7; --panel: #ebdbb2;
+  --border: #d5c4a1; --control: #a89984; --hover: #e5d5ad; --accent: #9d0006;
+  --contrast: #fbf1c7; --selected: #ecd2aa; --warning: #f2d894; --success: #dce1aa; --error: #f0c4a4;
+}
+:root[data-palette="gruvbox"][data-theme="dark"] {
+  --uiColor: #ebdbb2; --muted: #bdae93; --bg: #282828; --panel: #32302f;
+  --border: #504945; --control: #7c6f64; --hover: #3c3836; --accent: #fabd2f;
+  --contrast: #282828; --selected: #50432d; --warning: #50431f; --success: #3e4527; --error: #55332e;
+}
+:root[data-palette="monokai"][data-theme="dark"] {
+  --uiColor: #f8f8f2; --muted: #b6b3a4; --bg: #272822; --panel: #303129;
+  --border: #49483e; --control: #75715e; --hover: #3e3d32; --accent: #a6e22e;
+  --contrast: #272822; --selected: #404b2a; --warning: #51492b; --success: #3b4c29; --error: #542b3c;
+}
+:root[data-palette="ayu"] {
+  --uiColor: #5c6166; --muted: #626971; --bg: #fafafa; --panel: #f3f4f5;
+  --border: #d9dde2; --control: #9ca4ad; --hover: #e9edf1; --accent: #925b00;
+  --contrast: #fff; --selected: #f4e6ce; --warning: #f7e6be; --success: #e2edce; --error: #f7d9d9;
+}
+:root[data-palette="ayu"][data-theme="dark"] {
+  --uiColor: #bfbdb6; --muted: #9b9e9e; --bg: #0d1017; --panel: #141821;
+  --border: #2b3442; --control: #566171; --hover: #202936; --accent: #e6b450;
+  --contrast: #0d1017; --selected: #383324; --warning: #493d23; --success: #293a26; --error: #482a30;
+}
+
+:root[data-palette]:not([data-palette="paper"]) {
+  --color: var(--uiColor); --colorMild: var(--muted); --colorMilder: var(--muted);
+  --backgroundColor: var(--bg); --backgroundColorMild: var(--panel); --backgroundColorMilder: var(--hover);
+  --highlightBackground: var(--selected); --highlightBorderColor: var(--accent); --highlightBackgroundHover: var(--hover);
+  --msgItemFocusBorderColor: var(--accent); --linkColor: var(--accent); --linkVisitedColor: var(--accent);
+}
+.themeControls { display: flex; flex-direction: column; gap: 10px; }
+.themeAppearanceNote { color: var(--muted); font-size: 13px; }
+[hidden] { display: none !important; }
+
+.uiHeader label + label { margin-left: 0; }
+.uiHeader > .themeAppearanceNote { border: 0; padding-left: 0; }

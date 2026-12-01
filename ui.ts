@@ -1,5 +1,6 @@
 /// <reference path="webui/css.d.ts" />
 import {dom, attr, style, ElemArg} from './lib'
+import './webui/theme.js'
 import themeCSS from './webui/theme.css'
 import settingsCSS from './webui/settings.css'
 import componentCSS from './webui/component.css'
@@ -23,24 +24,17 @@ export const callout = (color: string, ...kids: ElemArg[]) => dom.div(dom._class
 
 export const section = (title: string, ...kids: ElemArg[]) => dom.div(dom._class('uiSection'), dom.h2(title), kids)
 
-export const themeControl = (select: HTMLSelectElement, storageKey: string) => {
-	const system = window.matchMedia('(prefers-color-scheme: dark)')
-	try {
-		const saved = localStorage.getItem(storageKey)
-		if (saved && ['system', 'light', 'dark'].includes(saved)) { select.value = saved }
-	} catch (_) { /* Keeping theme selection usable without local storage. */ }
-	const apply = () => {
-		let dark = select.value === 'dark'
-		if (select.value === 'system') { dark = system.matches }
-		document.documentElement.dataset.theme = 'light'
-		if (dark) { document.documentElement.dataset.theme = 'dark' }
-	}
-	select.addEventListener('change', () => {
-		apply()
-		try { localStorage.setItem(storageKey, select.value) } catch (_) { /* Keeping the selected theme for this session. */ }
-	})
-	system.addEventListener('change', apply)
-	apply()
+declare global {
+	interface Window { moxTheme: {mount: (select: HTMLSelectElement) => void} }
+}
+
+export const themeControl = (select: HTMLSelectElement) => window.moxTheme.mount(select)
+
+export const themeControls = () => {
+	const select = dom.select()
+	const root = dom.div(dom._class('themeControls'), dom.label(dom._class('themeSetting'), 'Appearance', select))
+	themeControl(select)
+	return root
 }
 
 // Keeping dismissal, keyboard focus and visual treatment consistent across applications.

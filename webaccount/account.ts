@@ -1968,7 +1968,7 @@ const accountNavigation = (root: HTMLElement, overview: boolean) => {
 }
 
 const init = async () => {
-	themeControl(document.getElementById('accountTheme') as HTMLSelectElement, 'webaccounttheme')
+	themeControl(document.getElementById('accountTheme') as HTMLSelectElement)
 	let curhash: string | undefined
 
 	[moxversion, moxgoos, moxgoarch] = await client.Version()

@@ -9,6 +9,9 @@ import (
 //go:embed theme.css
 var themeCSS string
 
+//go:embed theme.js
+var themeJS string
+
 //go:embed component.css
 var componentCSS string
 
@@ -23,32 +26,7 @@ func Head() string {
 .uiDocument h1 { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .uiDocument { padding: 20px 16px; } }
 </style><script>
-(() => {
- const system = matchMedia('(prefers-color-scheme: dark)');
- const apply = () => {
-  let theme = 'system';
-  try { theme = localStorage.getItem('webutilitytheme') || 'system'; } catch (_) {}
-  let dark = theme === 'dark';
-  if (theme === 'system') { dark = system.matches; }
-  document.documentElement.dataset.theme = 'light';
-  if (dark) { document.documentElement.dataset.theme = 'dark'; }
-  const select = document.getElementById('uiTheme');
-  if (select) { select.value = theme; }
- };
- system.addEventListener('change', apply);
- apply();
- addEventListener('DOMContentLoaded', () => {
-  apply();
-  document.getElementById('uiTheme').addEventListener('change', (e) => {
-   try { localStorage.setItem('webutilitytheme', e.target.value); } catch (_) {}
-   document.documentElement.dataset.theme = e.target.value;
-   if (e.target.value === 'system') {
-    document.documentElement.dataset.theme = 'light';
-    if (system.matches) { document.documentElement.dataset.theme = 'dark'; }
-   }
-  });
- });
-})();
+` + themeJS + `
 </script>`
 }
 

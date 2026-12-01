@@ -1,4 +1,4 @@
-import {dialog, sessionNotice, loginHeader, brandName} from '../ui'
+import {dialog, sessionNotice, loginHeader, brandName, themeControls} from '../ui'
 /* Javascript is generated from typescript, do not modify generated javascript because changes will be overwritten. */
 
 /*
@@ -81,7 +81,7 @@ Enable consistency checking in UI updates:
 */
 
 import {dom, style, attr, prop, ElemArg} from '../lib'
-import {setDarkMode, css, ensureCSS, styles, styleClasses, equalAddress, formatAddress, formatAddressShort, formatEmail, loadMsgheaderView, isImage, renderText, formatDomain, join} from './lib'
+import {css, ensureCSS, styles, styleClasses, equalAddress, formatAddress, formatAddressShort, formatEmail, loadMsgheaderView, isImage, renderText, formatDomain, join} from './lib'
 import * as api from './api'
 import * as icons from './icons'
 
@@ -244,17 +244,6 @@ const settingsPut = (nsettings: typeof defaultSettings) => {
 }
 
 let settings = parseSettings()
-
-const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-const applyTheme = () => {
-	let dark = settings.theme === 'dark'
-	if (settings.theme === 'system') {
-		dark = systemTheme.matches
-	}
-	setDarkMode(dark)
-}
-systemTheme.addEventListener('change', applyTheme)
-applyTheme()
 
 // All addresses for this account, can include "@domain" wildcard, User is empty in
 // that case. Set when SSE connection is initialized.
@@ -7134,19 +7123,7 @@ const init = async () => {
 				dom.details(dom._class('accountMenu'),
 					dom.summary(loginAddressElem=dom.span()),
 					dom.div(dom._class('accountMenuContent'),
-						dom.label(dom._class('themeSetting'), 'Theme',
-							dom.select(attr.arialabel('Theme'),
-								...['system', 'light', 'dark'].map(value => {
-									const option = dom.option(value[0].toUpperCase() + value.slice(1), attr.value(value))
-									option.selected = settings.theme === value
-									return option
-								}),
-								function change(e: Event) {
-									settingsPut({...settings, theme: (e.target as HTMLSelectElement).value})
-									applyTheme()
-								},
-							),
-						),
+						themeControls(),
 						layoutElem=dom.select(
 							attr.title('Layout of message list and message panes. Top/bottom has message list above message view. Left/Right has message list left, message view right. Auto selects based on window width and automatically switches on resize. Wide screens get left/right, smaller screens get top/bottom.'),
 							dom.option('Auto layout', attr.value('auto'), settings.layout === 'auto' ? attr.selected('') : []),

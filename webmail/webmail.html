@@ -1,6 +1,7 @@
 <!doctype html>
 <html>
 	<head>
+<meta name="mox-ui-legacy-theme" content="settings">
 <meta name="mox-ui-brand" content="__MOX_UI_BRAND__">
 		<title>__MOX_UI_BRAND__ Webmail</title>
 		<meta charset="utf-8" />
@@ -58,12 +59,14 @@ button:disabled { cursor: default; }
 .searchbarBox .searchClear:focus-visible { outline-offset: -2px; }
 .accountMenu { position: relative; flex-shrink: 0; }
 .accountMenu summary { cursor: pointer; padding: 8px; border-radius: 5px; }
-.accountMenuContent { position: absolute; right: 0; top: 100%; width: 240px; display: flex; flex-direction: column; gap: 10px; background: var(--popupBackgroundColor); padding: 16px; border: 1px solid var(--borderColor); border-radius: 8px; box-shadow: var(--boxShadow); z-index: 3; }
-.themeSetting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.accountMenuContent { position: absolute; right: 0; top: 100%; width: 280px; max-width: calc(100vw - 64px); display: flex; flex-direction: column; gap: 10px; background: var(--popupBackgroundColor); padding: 16px; border: 1px solid var(--borderColor); border-radius: 8px; box-shadow: var(--boxShadow); z-index: 3; }
+.themeSetting { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 12px; }
+.themeSetting select { box-sizing: border-box; width: 100%; min-width: 0; }
 .accountMenuContent button, .accountMenuContent a { text-align: left; }
 .webmailRoot .mailboxesBox { padding: 12px 8px; gap: 10px; }
 .webmailRoot .composePrimary { min-height: 36px; margin: 0 4px; background: var(--accent); color: var(--accentContrast); border: 0; font-weight: 600; border-radius: 7px; }
 .webmailRoot .composePrimary:hover { background: #963b08; color: #fff; }
+:root[data-palette]:not([data-palette="paper"]) .composePrimary:hover { background: color-mix(in srgb, var(--accent) 85%, var(--color)); color: var(--accentContrast); }
 .mailboxesBox > .yscrollAuto { padding: 0; }
 .mailboxesBox [aria-label="Mailboxes"] > div:first-child { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 4px; color: var(--colorMilder); }
 .mailboxesBox .mailboxesTitle { font-size: 12px; font-weight: 500; }
@@ -220,7 +223,7 @@ button svg { width: 16px; height: 16px !important; flex: 0 0 16px; display: bloc
   .accountMenu summary { font-size: 11px; max-width: 90px; }
   .searchbarBox search { margin-right: 0 !important; }
 
-  .accountMenuContent { width: 210px; }
+  .accountMenuContent { width: 240px; }
   .listHeading { padding: 10px; }
   .mailboxHeading { font-size: 19px; }
   .listOptions { font-size: 11px; }

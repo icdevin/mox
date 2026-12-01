@@ -5294,7 +5294,7 @@ const webserver = async () => {
 
 const init = async () => {
 	const themeSelect = document.getElementById('adminTheme') as HTMLSelectElement
-	themeControl(themeSelect, 'webadmintheme')
+	themeControl(themeSelect)
 
 	let curhash: string | undefined
 

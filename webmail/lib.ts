@@ -32,6 +32,9 @@ export const setDarkMode = (dark: boolean) => {
 	document.documentElement.style.colorScheme = theme
 }
 
+window.addEventListener('mox-theme-change', () => setDarkMode(document.documentElement.dataset.theme === 'dark'))
+setDarkMode(document.documentElement.dataset.theme === 'dark')
+
 // We keep the default/regular styles and dark-mode styles in separate stylesheets.
 const cssStyle = dom.style(attr.type('text/css'))
 document.head.prepend(cssStyle)

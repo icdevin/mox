@@ -145,6 +145,126 @@
 		return { _props: x };
 	}, "prop");
 
+	// .js/webui/theme.js
+	(() => {
+		if (window.moxTheme) {
+			return;
+		}
+		const themes = { paper: "Paper", solarized: "Solarized", gruvbox: "Gruvbox", monokai: "Monokai", ayu: "Ayu" };
+		const key = "moxUITheme";
+		const system = matchMedia("(prefers-color-scheme: dark)");
+		const controls = [];
+		const normalize = /* @__PURE__ */ __name((value) => {
+			const result = { palette: "paper", appearance: "system" };
+			if (value && Object.hasOwn(themes, value.palette)) {
+				result.palette = value.palette;
+			}
+			if (value && ["system", "light", "dark"].includes(value.appearance)) {
+				result.appearance = value.appearance;
+			}
+			return result;
+		}, "normalize");
+		const read = /* @__PURE__ */ __name(() => {
+			try {
+				const saved = localStorage.getItem(key);
+				if (saved) {
+					return normalize(JSON.parse(saved));
+				}
+				const legacy = document.querySelector('meta[name="mox-ui-legacy-theme"]')?.content || "webutilitytheme";
+				let appearance;
+				if (legacy === "settings") {
+					appearance = JSON.parse(localStorage.getItem(legacy) || "{}").theme;
+				} else {
+					appearance = localStorage.getItem(legacy);
+				}
+				return normalize({ appearance });
+			} catch (_) {
+				return normalize(null);
+			}
+		}, "read");
+		let selected = read();
+		const apply = /* @__PURE__ */ __name(() => {
+			let dark = selected.appearance === "dark";
+			if (selected.appearance === "system") {
+				dark = system.matches;
+			}
+			if (selected.palette === "monokai") {
+				dark = true;
+			}
+			let mode = "light";
+			if (dark) {
+				mode = "dark";
+			}
+			document.documentElement.dataset.palette = selected.palette;
+			document.documentElement.dataset.theme = mode;
+			document.documentElement.style.colorScheme = mode;
+			for (const { palette, appearance, note } of controls) {
+				palette.value = selected.palette;
+				appearance.value = selected.appearance;
+				appearance.parentElement.hidden = selected.palette === "monokai";
+				note.hidden = selected.palette !== "monokai";
+			}
+			window.dispatchEvent(new Event("mox-theme-change"));
+		}, "apply");
+		const save = /* @__PURE__ */ __name(() => {
+			try {
+				localStorage.setItem(key, JSON.stringify(selected));
+			} catch (_) {
+			}
+			apply();
+		}, "save");
+		const mount = /* @__PURE__ */ __name((appearance) => {
+			for (let i = controls.length - 1; i >= 0; i--) {
+				if (!controls[i].appearance.isConnected) {
+					controls.splice(i, 1);
+				}
+			}
+			const label = appearance.parentElement;
+			const paletteLabel = document.createElement("label");
+			paletteLabel.className = label.className;
+			paletteLabel.append("Theme ");
+			const palette = document.createElement("select");
+			palette.setAttribute("aria-label", "Theme");
+			for (const [value, name] of Object.entries(themes)) {
+				palette.add(new Option(name, value));
+			}
+			paletteLabel.append(palette);
+			label.before(paletteLabel);
+			label.replaceChildren("Appearance ", appearance);
+			appearance.setAttribute("aria-label", "Appearance");
+			appearance.replaceChildren(new Option("System", "system"), new Option("Light", "light"), new Option("Dark", "dark"));
+			const note = document.createElement("span");
+			note.className = "themeAppearanceNote";
+			note.textContent = "Dark appearance";
+			label.after(note);
+			controls.push({ palette, appearance, note });
+			palette.addEventListener("change", () => {
+				selected.palette = palette.value;
+				save();
+			});
+			appearance.addEventListener("change", () => {
+				selected.appearance = appearance.value;
+				save();
+			});
+			apply();
+		}, "mount");
+		window.moxTheme = { mount };
+		system.addEventListener("change", apply);
+		window.addEventListener("storage", (event) => {
+			if (event.key === key || event.key === null) {
+				selected = read();
+				apply();
+			}
+		});
+		apply();
+		document.addEventListener("DOMContentLoaded", () => {
+			const select = document.getElementById("uiTheme");
+			if (select) {
+				mount(select);
+			}
+		});
+	})();
+
 	// .js/webui/theme.css
 	var theme_default = `:root {
 	color-scheme: light;
@@ -160,6 +280,60 @@
 }
 
 :root { --color: var(--uiColor); --fontUI: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; --fontBrand: Georgia, serif; }
+
+/* Adapting editor palettes to interface roles, with stronger text contrast.
+	 Solarized: https://ethanschoonover.com/solarized/
+	 Gruvbox: https://github.com/morhetz/gruvbox
+	 Monokai: https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai
+	 Ayu: https://github.com/ayu-theme/ayu-colors */
+:root[data-palette="solarized"] {
+	--uiColor: #4b6169; --muted: #52666d; --bg: #fdf6e3; --panel: #eee8d5;
+	--border: #d3cbb7; --control: #93a1a1; --hover: #e5dfcd; --accent: #006e8d;
+	--contrast: #fdf6e3; --selected: #d8e6df; --warning: #eee0b8; --success: #e2e6c5; --error: #f3d4c5;
+}
+:root[data-palette="solarized"][data-theme="dark"] {
+	--uiColor: #93a1a1; --muted: #8fa0a2; --bg: #002b36; --panel: #073642;
+	--border: #24505a; --control: #586e75; --hover: #12434e; --accent: #35b1a6;
+	--contrast: #002b36; --selected: #164d53; --warning: #4b4524; --success: #294b36; --error: #542f35;
+}
+:root[data-palette="gruvbox"] {
+	--uiColor: #3c3836; --muted: #665c54; --bg: #fbf1c7; --panel: #ebdbb2;
+	--border: #d5c4a1; --control: #a89984; --hover: #e5d5ad; --accent: #9d0006;
+	--contrast: #fbf1c7; --selected: #ecd2aa; --warning: #f2d894; --success: #dce1aa; --error: #f0c4a4;
+}
+:root[data-palette="gruvbox"][data-theme="dark"] {
+	--uiColor: #ebdbb2; --muted: #bdae93; --bg: #282828; --panel: #32302f;
+	--border: #504945; --control: #7c6f64; --hover: #3c3836; --accent: #fabd2f;
+	--contrast: #282828; --selected: #50432d; --warning: #50431f; --success: #3e4527; --error: #55332e;
+}
+:root[data-palette="monokai"][data-theme="dark"] {
+	--uiColor: #f8f8f2; --muted: #b6b3a4; --bg: #272822; --panel: #303129;
+	--border: #49483e; --control: #75715e; --hover: #3e3d32; --accent: #a6e22e;
+	--contrast: #272822; --selected: #404b2a; --warning: #51492b; --success: #3b4c29; --error: #542b3c;
+}
+:root[data-palette="ayu"] {
+	--uiColor: #5c6166; --muted: #626971; --bg: #fafafa; --panel: #f3f4f5;
+	--border: #d9dde2; --control: #9ca4ad; --hover: #e9edf1; --accent: #925b00;
+	--contrast: #fff; --selected: #f4e6ce; --warning: #f7e6be; --success: #e2edce; --error: #f7d9d9;
+}
+:root[data-palette="ayu"][data-theme="dark"] {
+	--uiColor: #bfbdb6; --muted: #9b9e9e; --bg: #0d1017; --panel: #141821;
+	--border: #2b3442; --control: #566171; --hover: #202936; --accent: #e6b450;
+	--contrast: #0d1017; --selected: #383324; --warning: #493d23; --success: #293a26; --error: #482a30;
+}
+
+:root[data-palette]:not([data-palette="paper"]) {
+	--color: var(--uiColor); --colorMild: var(--muted); --colorMilder: var(--muted);
+	--backgroundColor: var(--bg); --backgroundColorMild: var(--panel); --backgroundColorMilder: var(--hover);
+	--highlightBackground: var(--selected); --highlightBorderColor: var(--accent); --highlightBackgroundHover: var(--hover);
+	--msgItemFocusBorderColor: var(--accent); --linkColor: var(--accent); --linkVisitedColor: var(--accent);
+}
+.themeControls { display: flex; flex-direction: column; gap: 10px; }
+.themeAppearanceNote { color: var(--muted); font-size: 13px; }
+[hidden] { display: none !important; }
+
+.uiHeader label + label { margin-left: 0; }
+.uiHeader > .themeAppearanceNote { border: 0; padding-left: 0; }
 `;
 
 	// .js/webui/settings.css
@@ -178,6 +352,13 @@
 		}
 		document.head.prepend(sheet);
 	}, "installUI");
+	var themeControl = /* @__PURE__ */ __name((select) => window.moxTheme.mount(select), "themeControl");
+	var themeControls = /* @__PURE__ */ __name(() => {
+		const select = dom.select();
+		const root = dom.div(dom._class("themeControls"), dom.label(dom._class("themeSetting"), "Appearance", select));
+		themeControl(select);
+		return root;
+	}, "themeControls");
 	var dialog = /* @__PURE__ */ __name((onClose, ...kids) => {
 		const original = document.activeElement;
 		let root;
@@ -1077,6 +1258,8 @@
 		document.documentElement.dataset.theme = theme;
 		document.documentElement.style.colorScheme = theme;
 	}, "setDarkMode");
+	window.addEventListener("mox-theme-change", () => setDarkMode(document.documentElement.dataset.theme === "dark"));
+	setDarkMode(document.documentElement.dataset.theme === "dark");
 	var cssStyle = dom.style(attr.type("text/css"));
 	document.head.prepend(cssStyle);
 	var styleSheet = cssStyle.sheet;
@@ -1603,16 +1786,6 @@
 		}
 	}, "settingsPut");
 	var settings = parseSettings();
-	var systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-	var applyTheme = /* @__PURE__ */ __name(() => {
-		let dark = settings.theme === "dark";
-		if (settings.theme === "system") {
-			dark = systemTheme.matches;
-		}
-		setDarkMode(dark);
-	}, "applyTheme");
-	systemTheme.addEventListener("change", applyTheme);
-	applyTheme();
 	var accountAddresses = [];
 	var loginAddress = null;
 	var domainAddressConfigs = {};
@@ -6494,14 +6667,7 @@
 		}, "click")), /* @__PURE__ */ __name(async function submit(e) {
 			e.preventDefault();
 			await searchView.submit();
-		}, "submit"))), connectionElem = dom.div(dom._class("connectionControls")), statusElem = dom.div(css("status", { marginLeft: ".5em", flexGrow: "1" }), attr.role("status")), dom.details(dom._class("accountMenu"), dom.summary(loginAddressElem = dom.span()), dom.div(dom._class("accountMenuContent"), dom.label(dom._class("themeSetting"), "Theme", dom.select(attr.arialabel("Theme"), ...["system", "light", "dark"].map((value) => {
-			const option = dom.option(value[0].toUpperCase() + value.slice(1), attr.value(value));
-			option.selected = settings.theme === value;
-			return option;
-		}), /* @__PURE__ */ __name(function change(e) {
-			settingsPut({ ...settings, theme: e.target.value });
-			applyTheme();
-		}, "change"))), layoutElem = dom.select(attr.title("Layout of message list and message panes. Top/bottom has message list above message view. Left/Right has message list left, message view right. Auto selects based on window width and automatically switches on resize. Wide screens get left/right, smaller screens get top/bottom."), dom.option("Auto layout", attr.value("auto"), settings.layout === "auto" ? attr.selected("") : []), dom.option("Top/bottom", attr.value("topbottom"), settings.layout === "topbottom" ? attr.selected("") : []), dom.option("Left/right", attr.value("leftright"), settings.layout === "leftright" ? attr.selected("") : []), /* @__PURE__ */ __name(function change() {
+		}, "submit"))), connectionElem = dom.div(dom._class("connectionControls")), statusElem = dom.div(css("status", { marginLeft: ".5em", flexGrow: "1" }), attr.role("status")), dom.details(dom._class("accountMenu"), dom.summary(loginAddressElem = dom.span()), dom.div(dom._class("accountMenuContent"), themeControls(), layoutElem = dom.select(attr.title("Layout of message list and message panes. Top/bottom has message list above message view. Left/Right has message list left, message view right. Auto selects based on window width and automatically switches on resize. Wide screens get left/right, smaller screens get top/bottom."), dom.option("Auto layout", attr.value("auto"), settings.layout === "auto" ? attr.selected("") : []), dom.option("Top/bottom", attr.value("topbottom"), settings.layout === "topbottom" ? attr.selected("") : []), dom.option("Left/right", attr.value("leftright"), settings.layout === "leftright" ? attr.selected("") : []), /* @__PURE__ */ __name(function change() {
 			settingsPut({ ...settings, layout: layoutElem.value });
 			if (layoutElem.value === "auto") {
 				autoselectLayout();
