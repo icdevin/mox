@@ -286,6 +286,15 @@ select:not([multiple]):not([size]), select:not([multiple])[size="1"] {
   select:not([multiple]):not([size]), select:not([multiple])[size="1"] { appearance: auto; background-image: none; }
 }
 
+/* Distinguishing unread messages without changing row height or selection styling. */
+.webmailRoot .msgItemUnread:not(.active):not(:hover) { background-color: color-mix(in srgb, var(--accent) 7%, var(--backgroundColor)); }
+.webmailRoot .msgItemUnread .msgItemFromText, .webmailRoot .msgItemUnread .msgItemSubject { font-weight: 700; color: var(--color); }
+.webmailRoot .msgItemUnread .msgItemFromText::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: .1em; }
+.webmailRoot .msgItemUnread .msgItemAge { color: var(--accent); font-weight: 600; }
+@media (forced-colors: active) {
+  .webmailRoot .msgItemUnread .msgItemFromText::before { background: CanvasText; forced-color-adjust: none; }
+}
+
 /* css placeholder */
 		</style>
 	</head>
